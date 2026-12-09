@@ -68,44 +68,60 @@ export function WelcomeModal({
             background: 'var(--surface-input)',
             border: '1px solid var(--border-subtle)',
             marginBottom: 18,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 14,
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              fontSize: '0.84rem',
-              fontWeight: 600,
-              marginBottom: 8,
-            }}
-          >
-            {isRegistered ? (
-              <>
+          <div>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontSize: '0.84rem',
+                fontWeight: 600,
+                marginBottom: 8,
+              }}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <Users size={15} color="var(--google-blue)" />
+                {liveRegisteredCount === null
+                  ? 'Checking live slots...'
+                  : `${count} / ${EVENT_DATA.maxSlots} Registered`}
+              </span>
+              <span style={{ color: 'var(--google-yellow)' }}>
+                {liveRegisteredCount === null ? `${EVENT_DATA.maxSlots} Max` : `${slotsLeft} Slots Left`}
+              </span>
+            </div>
+            <div className="progress-track" style={{ marginBottom: 0 }}>
+              <div className="progress-fill" style={{ width: `${slotPct}%` }} />
+            </div>
+          </div>
+
+          {isRegistered && (
+            <div style={{ paddingTop: 12, borderTop: '1px solid var(--border-subtle)' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontSize: '0.84rem',
+                  fontWeight: 600,
+                  marginBottom: 8,
+                }}
+              >
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <ListChecks size={15} color="var(--google-blue)" />
+                  <ListChecks size={15} color="var(--google-green)" />
                   Your Participation Progress
                 </span>
                 <span style={{ color: 'var(--google-green)' }}>
                   {completedCount} / {totalSteps} Steps Done
                 </span>
-              </>
-            ) : (
-              <>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <Users size={15} color="var(--google-blue)" />
-                  {liveRegisteredCount === null
-                    ? 'Checking live slots...'
-                    : `${count} / ${EVENT_DATA.maxSlots} Registered`}
-                </span>
-                <span style={{ color: 'var(--google-yellow)' }}>
-                  {liveRegisteredCount === null ? `${EVENT_DATA.maxSlots} Max` : `${slotsLeft} Slots Left`}
-                </span>
-              </>
-            )}
-          </div>
-          <div className="progress-track" style={{ marginBottom: 0 }}>
-            <div className="progress-fill" style={{ width: `${isRegistered ? stepPct : slotPct}%` }} />
-          </div>
+              </div>
+              <div className="progress-track" style={{ marginBottom: 0 }}>
+                <div className="progress-fill" style={{ width: `${stepPct}%` }} />
+              </div>
+            </div>
+          )}
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

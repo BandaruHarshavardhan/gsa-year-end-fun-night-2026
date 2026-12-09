@@ -143,6 +143,15 @@ export default function App() {
     void fetchLiveCount();
   }, [fetchLiveCount]);
 
+  useEffect(() => {
+    if (!isModalOpen) return;
+    void fetchLiveCount();
+    const interval = window.setInterval(() => {
+      void fetchLiveCount();
+    }, 10000);
+    return () => window.clearInterval(interval);
+  }, [isModalOpen, fetchLiveCount]);
+
   const fireCelebration = () => {
     confetti({
       particleCount: 70,
