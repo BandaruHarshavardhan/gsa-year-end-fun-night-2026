@@ -1,4 +1,4 @@
-import { X, ArrowRight, CheckCircle2, Clock, ListChecks, Sparkles } from 'lucide-react';
+import { X, ArrowRight, CheckCircle2, Clock, Users, Sparkles } from 'lucide-react';
 import { EVENT_DATA } from '../data/eventData';
 
 interface WelcomeModalProps {
@@ -6,8 +6,7 @@ interface WelcomeModalProps {
   onClose: () => void;
   onStartRegister: () => void;
   onMarkApplied: () => void;
-  completedCount: number;
-  totalSteps: number;
+  liveRegisteredCount: number | null;
   isRegistered: boolean;
 }
 
@@ -16,13 +15,14 @@ export function WelcomeModal({
   onClose,
   onStartRegister,
   onMarkApplied,
-  completedCount,
-  totalSteps,
+  liveRegisteredCount,
   isRegistered,
 }: WelcomeModalProps) {
   if (!isOpen) return null;
 
-  const progressPct = Math.round((completedCount / totalSteps) * 100);
+  const count = liveRegisteredCount ?? 0;
+  const slotsLeft = Math.max(0, EVENT_DATA.maxSlots - count);
+  const progressPct = Math.min(100, Math.round((count / EVENT_DATA.maxSlots) * 100));
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcome-modal-title">
@@ -75,11 +75,13 @@ export function WelcomeModal({
             }}
           >
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <ListChecks size={15} color="var(--google-blue)" />
-              Your Participation Progress
+              <Users size={15} color="var(--google-blue)" />
+              {liveRegisteredCount === null
+                ? 'Checking live slots...'
+                : `${count} / ${EVENT_DATA.maxSlots} Registered`}
             </span>
-            <span style={{ color: 'var(--google-green)' }}>
-              {completedCount} / {totalSteps} Steps Done
+            <span style={{ color: 'var(--google-yellow)' }}>
+              {liveRegisteredCount === null ? `${EVENT_DATA.maxSlots} Max` : `${slotsLeft} Slots Left`}
             </span>
           </div>
           <div className="progress-track" style={{ marginBottom: 0 }}>

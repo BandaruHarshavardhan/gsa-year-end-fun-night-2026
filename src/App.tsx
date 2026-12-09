@@ -95,6 +95,7 @@ export default function App() {
   });
 
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [liveRegisteredCount, setLiveRegisteredCount] = useState<number | null>(null);
 
   const [toast, setToast] = useState<string | null>(null);
 
@@ -116,6 +117,29 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.steps, JSON.stringify(steps));
   }, [steps]);
+
+  useEffect(() => {
+    if (!EVENT_DATA.registrationWebhookUrl) {
+      setLiveRegisteredCount(steps.registered ? 1 : 0);
+      return;
+    }
+    let cancelled = false;
+    fetch(EVENT_DATA.registrationWebhookUrl)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { count?: number } | null) => {
+        if (!cancelled && data && typeof data.count === 'number') {
+          setLiveRegisteredCount(data.count);
+        } else if (!cancelled) {
+          setLiveRegisteredCount(0);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLiveRegisteredCount(0);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [steps.registered]);
 
   const fireCelebration = () => {
     confetti({
@@ -162,6 +186,16 @@ export default function App() {
       if (!response.ok) {
         throw new Error('Registration request failed');
       }
+      try {
+        const result = (await response.json()) as { count?: number };
+        if (typeof result.count === 'number') {
+          setLiveRegisteredCount(result.count);
+        }
+      } catch {
+        // Ignore JSON parse issues if Apps Script returns plain text
+      }
+    } else {
+      setLiveRegisteredCount((prev) => (prev ?? 0) + 1);
     }
 
     setRegistration(info);
@@ -294,8 +328,7 @@ export default function App() {
         onClose={handleCloseModal}
         onStartRegister={handleStartRegisterFromModal}
         onMarkApplied={handleMarkAppliedFromModal}
-        completedCount={completedCount}
-        totalSteps={4}
+        liveRegisteredCount={liveRegisteredCount}
         isRegistered={steps.registered}
       />
 

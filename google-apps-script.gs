@@ -3,6 +3,22 @@
  * Deploy as: Web app -> Execute as: Me -> Who has access: Anyone
  * Copy the Web App URL into VITE_REGISTRATION_WEBHOOK_URL in your .env / hosting settings.
  */
+function doGet() {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var lastRow = sheet.getLastRow();
+    var count = lastRow > 1 ? lastRow - 1 : 0;
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ count: count, maxSlots: 500 }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ count: 0, maxSlots: 500, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
 function doPost(e) {
   try {
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
@@ -31,8 +47,11 @@ function doPost(e) {
       data.eventTitle || ''
     ]);
 
+    var lastRow = sheet.getLastRow();
+    var count = lastRow > 1 ? lastRow - 1 : 0;
+
     return ContentService
-      .createTextOutput(JSON.stringify({ status: 'ok' }))
+      .createTextOutput(JSON.stringify({ status: 'ok', count: count }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService

@@ -22,4 +22,5 @@ export const EVENT_DATA = {
   },
   registrationWebhookUrl: import.meta.env.VITE_REGISTRATION_WEBHOOK_URL ?? '',
   googleClientId: import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '',
+  maxSlots: 500,
 } as const;
