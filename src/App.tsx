@@ -221,6 +221,8 @@ export default function App() {
         totalSteps={4}
         onShare={handleShare}
         onOpenModal={() => setIsModalOpen(true)}
+        registeredName={registration?.fullName}
+        registeredPicture={registration?.picture}
       />
 
       <main>

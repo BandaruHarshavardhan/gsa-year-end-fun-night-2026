@@ -1,4 +1,4 @@
-import { Moon, Sun, Share2, CheckCircle2, Sparkles } from 'lucide-react';
+import { Moon, Sun, Share2, CheckCircle2, Sparkles, LogIn } from 'lucide-react';
 import { EVENT_DATA } from '../data/eventData';
 
 interface NavbarProps {
@@ -8,6 +8,8 @@ interface NavbarProps {
   totalSteps: number;
   onShare: () => void;
   onOpenModal: () => void;
+  registeredName?: string;
+  registeredPicture?: string;
 }
 
 export function Navbar({
@@ -17,6 +19,8 @@ export function Navbar({
   totalSteps,
   onShare,
   onOpenModal,
+  registeredName,
+  registeredPicture,
 }: NavbarProps) {
   return (
     <header className="navbar">
@@ -51,6 +55,19 @@ export function Navbar({
             <Sparkles size={15} color="var(--google-yellow)" />
             <span>Event Status</span>
           </button>
+
+          <a href="#register" className="btn btn-primary" style={{ padding: '8px 14px', fontSize: '0.84rem' }}>
+            {registeredPicture ? (
+              <img
+                src={registeredPicture}
+                alt={registeredName || 'Profile'}
+                style={{ width: 18, height: 18, borderRadius: '50%' }}
+              />
+            ) : (
+              <LogIn size={15} />
+            )}
+            <span>{registeredName ? registeredName.split(' ')[0] : 'Login / Register'}</span>
+          </a>
 
           <button
             type="button"
