@@ -329,6 +329,8 @@ export default function App() {
         onStartRegister={handleStartRegisterFromModal}
         onMarkApplied={handleMarkAppliedFromModal}
         liveRegisteredCount={liveRegisteredCount}
+        completedCount={completedCount}
+        totalSteps={4}
         isRegistered={steps.registered}
       />
 

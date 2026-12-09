@@ -1,4 +1,4 @@
-import { X, ArrowRight, CheckCircle2, Clock, Users, Sparkles } from 'lucide-react';
+import { X, ArrowRight, CheckCircle2, Clock, ListChecks, Users, Sparkles } from 'lucide-react';
 import { EVENT_DATA } from '../data/eventData';
 
 interface WelcomeModalProps {
@@ -7,6 +7,8 @@ interface WelcomeModalProps {
   onStartRegister: () => void;
   onMarkApplied: () => void;
   liveRegisteredCount: number | null;
+  completedCount: number;
+  totalSteps: number;
   isRegistered: boolean;
 }
 
@@ -16,13 +18,16 @@ export function WelcomeModal({
   onStartRegister,
   onMarkApplied,
   liveRegisteredCount,
+  completedCount,
+  totalSteps,
   isRegistered,
 }: WelcomeModalProps) {
   if (!isOpen) return null;
 
   const count = liveRegisteredCount ?? 0;
   const slotsLeft = Math.max(0, EVENT_DATA.maxSlots - count);
-  const progressPct = Math.min(100, Math.round((count / EVENT_DATA.maxSlots) * 100));
+  const slotPct = Math.min(100, Math.round((count / EVENT_DATA.maxSlots) * 100));
+  const stepPct = Math.round((completedCount / totalSteps) * 100);
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcome-modal-title">
@@ -74,18 +79,32 @@ export function WelcomeModal({
               marginBottom: 8,
             }}
           >
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <Users size={15} color="var(--google-blue)" />
-              {liveRegisteredCount === null
-                ? 'Checking live slots...'
-                : `${count} / ${EVENT_DATA.maxSlots} Registered`}
-            </span>
-            <span style={{ color: 'var(--google-yellow)' }}>
-              {liveRegisteredCount === null ? `${EVENT_DATA.maxSlots} Max` : `${slotsLeft} Slots Left`}
-            </span>
+            {isRegistered ? (
+              <>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <ListChecks size={15} color="var(--google-blue)" />
+                  Your Participation Progress
+                </span>
+                <span style={{ color: 'var(--google-green)' }}>
+                  {completedCount} / {totalSteps} Steps Done
+                </span>
+              </>
+            ) : (
+              <>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <Users size={15} color="var(--google-blue)" />
+                  {liveRegisteredCount === null
+                    ? 'Checking live slots...'
+                    : `${count} / ${EVENT_DATA.maxSlots} Registered`}
+                </span>
+                <span style={{ color: 'var(--google-yellow)' }}>
+                  {liveRegisteredCount === null ? `${EVENT_DATA.maxSlots} Max` : `${slotsLeft} Slots Left`}
+                </span>
+              </>
+            )}
           </div>
           <div className="progress-track" style={{ marginBottom: 0 }}>
-            <div className="progress-fill" style={{ width: `${progressPct}%` }} />
+            <div className="progress-fill" style={{ width: `${isRegistered ? stepPct : slotPct}%` }} />
           </div>
         </div>
 
