@@ -87,13 +87,14 @@ export function GoogleSignInButton({ onSuccess, onNotice }: GoogleSignInButtonPr
         },
       });
 
+      const buttonWidth = Math.min(320, Math.max(220, containerRef.current.clientWidth || 260));
       containerRef.current.innerHTML = '';
       idApi.renderButton(containerRef.current, {
         theme: 'outline',
         size: 'large',
         text: 'continue_with',
         shape: 'pill',
-        width: 320,
+        width: buttonWidth,
       });
       return true;
     };
