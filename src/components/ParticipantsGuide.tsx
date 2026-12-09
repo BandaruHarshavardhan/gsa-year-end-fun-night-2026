@@ -18,7 +18,7 @@ interface ParticipantsGuideProps {
   onCopy: (message: string) => void;
 }
 
-type GuideTab = 'toolkit' | 'prompt' | 'prizes' | 'submit';
+type GuideTab = 'toolkit' | 'prompt' | 'prizes' | 'submit' | 'deck';
 
 const FOCUS_OPTIONS = ['Career', 'Study', 'Skill', 'Health', 'Travel', 'Creative', 'Campus Life'];
 
@@ -86,6 +86,7 @@ export function ParticipantsGuide({ onCopy }: ParticipantsGuideProps) {
             { id: 'prompt', label: '2. Prompt & Doc Script' },
             { id: 'prizes', label: '3. Prizes & Judging' },
             { id: 'submit', label: '4. What to Submit' },
+            { id: 'deck', label: '5. View PPTX Deck' },
           ] as Array<{ id: GuideTab; label: string }>
         ).map((tab) => {
           const isActive = activeTab === tab.id;
@@ -345,6 +346,82 @@ export function ParticipantsGuide({ onCopy }: ParticipantsGuideProps) {
           </div>
         </div>
       )}
+
+      {/* Tab 5: View PPTX Deck */}
+      {activeTab === 'deck' && (() => {
+        const isLocal =
+          typeof window !== 'undefined' &&
+          (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+        const deckUrl =
+          typeof window !== 'undefined'
+            ? `${window.location.origin}${EVENT_DATA.links.guideDeck}`
+            : '';
+        const viewerUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(deckUrl)}`;
+
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {isLocal ? (
+              <div className="highlight-box">
+                <h4>Live PPTX Preview Available on Deployed Site</h4>
+                <p style={{ marginBottom: 12 }}>
+                  Microsoft&apos;s online PPTX viewer requires a public HTTPS URL, so it renders
+                  automatically on your deployed Vercel site. Locally, you can download the deck
+                  directly below.
+                </p>
+                <a
+                  href={EVENT_DATA.links.guideDeck}
+                  download="Google-GSA-Participants-Guide-2026.pptx"
+                  className="btn btn-primary"
+                >
+                  <Download size={15} />
+                  <span>Download Deck (.pptx)</span>
+                </a>
+              </div>
+            ) : (
+              <>
+                <div
+                  style={{
+                    borderRadius: 'var(--radius-md)',
+                    overflow: 'hidden',
+                    border: '1px solid var(--border-subtle)',
+                    background: 'var(--surface-input)',
+                  }}
+                >
+                  <iframe
+                    src={viewerUrl}
+                    title="Participant Guide Presentation"
+                    width="100%"
+                    height="460"
+                    style={{ border: 0, display: 'block' }}
+                    allowFullScreen
+                  />
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                  <a
+                    href={EVENT_DATA.links.guideDeck}
+                    download="Google-GSA-Participants-Guide-2026.pptx"
+                    className="btn btn-primary"
+                    style={{ padding: '9px 16px', fontSize: '0.85rem' }}
+                  >
+                    <Download size={14} />
+                    <span>Download Deck (.pptx)</span>
+                  </a>
+                  <a
+                    href={viewerUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary"
+                    style={{ padding: '9px 16px', fontSize: '0.85rem' }}
+                  >
+                    <span>Open Fullscreen</span>
+                    <ExternalLink size={14} />
+                  </a>
+                </div>
+              </>
+            )}
+          </div>
+        );
+      })()}
     </section>
   );
 }
