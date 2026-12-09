@@ -1,5 +1,6 @@
-import { Moon, Sun, Share2, CheckCircle2, Sparkles, LogIn } from 'lucide-react';
+import { Moon, Sun, Share2, CheckCircle2, Sparkles, LogIn, LogOut } from 'lucide-react';
 import { EVENT_DATA } from '../data/eventData';
+import { GoogleUserProfile } from './GoogleSignInButton';
 
 interface NavbarProps {
   theme: 'dark' | 'light';
@@ -8,8 +9,9 @@ interface NavbarProps {
   totalSteps: number;
   onShare: () => void;
   onOpenModal: () => void;
-  registeredName?: string;
-  registeredPicture?: string;
+  authUser: GoogleUserProfile | null;
+  onOpenLogin: () => void;
+  onLogout: () => void;
 }
 
 export function Navbar({
@@ -19,8 +21,9 @@ export function Navbar({
   totalSteps,
   onShare,
   onOpenModal,
-  registeredName,
-  registeredPicture,
+  authUser,
+  onOpenLogin,
+  onLogout,
 }: NavbarProps) {
   return (
     <header className="navbar">
@@ -56,18 +59,40 @@ export function Navbar({
             <span>Event Status</span>
           </button>
 
-          <a href="#register" className="btn btn-primary" style={{ padding: '8px 14px', fontSize: '0.84rem' }}>
-            {registeredPicture ? (
-              <img
-                src={registeredPicture}
-                alt={registeredName || 'Profile'}
-                style={{ width: 18, height: 18, borderRadius: '50%' }}
-              />
-            ) : (
+          {authUser ? (
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <span className="badge" title={authUser.email}>
+                {authUser.picture && (
+                  <img
+                    src={authUser.picture}
+                    alt={authUser.name}
+                    style={{ width: 18, height: 18, borderRadius: '50%' }}
+                  />
+                )}
+                <span>{authUser.name.split(' ')[0]}</span>
+              </span>
+              <button
+                type="button"
+                className="btn-icon"
+                onClick={onLogout}
+                title="Sign out"
+                aria-label="Sign out"
+                style={{ width: 34, height: 34 }}
+              >
+                <LogOut size={15} />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{ padding: '8px 14px', fontSize: '0.84rem' }}
+              onClick={onOpenLogin}
+            >
               <LogIn size={15} />
-            )}
-            <span>{registeredName ? registeredName.split(' ')[0] : 'Login / Register'}</span>
-          </a>
+              <span>Sign In</span>
+            </button>
+          )}
 
           <button
             type="button"

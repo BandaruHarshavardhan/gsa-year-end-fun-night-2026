@@ -11,12 +11,15 @@ import { AmbassadorCard } from './components/AmbassadorCard';
 import { ParticipantsGuide } from './components/ParticipantsGuide';
 import { RulesAndHighlights } from './components/RulesAndHighlights';
 import { Footer } from './components/Footer';
+import { LoginModal } from './components/LoginModal';
+import { GoogleUserProfile } from './components/GoogleSignInButton';
 
 const STORAGE_KEYS = {
   theme: 'gsa_fun_night_theme',
   registration: 'gsa_fun_night_registration',
   steps: 'gsa_fun_night_steps',
   modalSeen: 'gsa_fun_night_modal_seen',
+  authUser: 'gsa_fun_night_auth_user',
 };
 
 const DEFAULT_STEPS: Record<StepKey, boolean> = {
@@ -81,6 +84,17 @@ export default function App() {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(() => {
     return localStorage.getItem(STORAGE_KEYS.modalSeen) !== 'true';
   });
+
+  const [authUser, setAuthUser] = useState<GoogleUserProfile | null>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.authUser);
+      return saved ? (JSON.parse(saved) as GoogleUserProfile) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
   const [toast, setToast] = useState<string | null>(null);
 
@@ -161,6 +175,18 @@ export default function App() {
     localStorage.removeItem(STORAGE_KEYS.registration);
   };
 
+  const handleGoogleLogin = (profile: GoogleUserProfile) => {
+    setAuthUser(profile);
+    localStorage.setItem(STORAGE_KEYS.authUser, JSON.stringify(profile));
+    showToast(`Signed in as ${profile.name}`);
+  };
+
+  const handleLogout = () => {
+    setAuthUser(null);
+    localStorage.removeItem(STORAGE_KEYS.authUser);
+    showToast('Signed out');
+  };
+
   const handleCloseModal = () => {
     setIsModalOpen(false);
     localStorage.setItem(STORAGE_KEYS.modalSeen, 'true');
@@ -221,8 +247,9 @@ export default function App() {
         totalSteps={4}
         onShare={handleShare}
         onOpenModal={() => setIsModalOpen(true)}
-        registeredName={registration?.fullName}
-        registeredPicture={registration?.picture}
+        authUser={authUser}
+        onOpenLogin={() => setIsLoginModalOpen(true)}
+        onLogout={handleLogout}
       />
 
       <main>
@@ -235,10 +262,10 @@ export default function App() {
           <div className="main-col">
             <RegistrationCard
               registration={registration}
+              authUser={authUser}
               onRegister={handleRegister}
               onResetRegistration={handleResetRegistration}
               onOpenPreSurvey={() => markStepComplete('preSurvey')}
-              onToast={showToast}
             />
 
             <ChecklistCard
@@ -270,6 +297,13 @@ export default function App() {
         completedCount={completedCount}
         totalSteps={4}
         isRegistered={steps.registered}
+      />
+
+      <LoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+        onSuccess={handleGoogleLogin}
+        onNotice={showToast}
       />
 
       {toast && (
