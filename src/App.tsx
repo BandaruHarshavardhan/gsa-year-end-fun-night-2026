@@ -118,28 +118,30 @@ export default function App() {
     localStorage.setItem(STORAGE_KEYS.steps, JSON.stringify(steps));
   }, [steps]);
 
-  useEffect(() => {
+  const fetchLiveCount = useCallback(async () => {
     if (!EVENT_DATA.registrationWebhookUrl) {
       setLiveRegisteredCount(steps.registered ? 1 : 0);
       return;
     }
-    let cancelled = false;
-    fetch(EVENT_DATA.registrationWebhookUrl)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { count?: number } | null) => {
-        if (!cancelled && data && typeof data.count === 'number') {
+    try {
+      const separator = EVENT_DATA.registrationWebhookUrl.includes('?') ? '&' : '?';
+      const res = await fetch(`${EVENT_DATA.registrationWebhookUrl}${separator}t=${Date.now()}`);
+      if (res.ok) {
+        const data = (await res.json()) as { count?: number };
+        if (typeof data.count === 'number') {
           setLiveRegisteredCount(data.count);
-        } else if (!cancelled) {
-          setLiveRegisteredCount(0);
+          return;
         }
-      })
-      .catch(() => {
-        if (!cancelled) setLiveRegisteredCount(0);
-      });
-    return () => {
-      cancelled = true;
-    };
+      }
+      setLiveRegisteredCount((prev) => prev ?? 0);
+    } catch {
+      setLiveRegisteredCount((prev) => prev ?? 0);
+    }
   }, [steps.registered]);
+
+  useEffect(() => {
+    void fetchLiveCount();
+  }, [fetchLiveCount]);
 
   const fireCelebration = () => {
     confetti({
@@ -280,7 +282,10 @@ export default function App() {
         completedCount={completedCount}
         totalSteps={4}
         onShare={handleShare}
-        onOpenModal={() => setIsModalOpen(true)}
+        onOpenModal={() => {
+          setIsModalOpen(true);
+          void fetchLiveCount();
+        }}
         authUser={authUser}
         onOpenLogin={() => setIsLoginModalOpen(true)}
         onLogout={handleLogout}
