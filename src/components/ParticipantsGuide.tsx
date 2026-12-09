@@ -390,9 +390,7 @@ export function ParticipantsGuide({ onCopy }: ParticipantsGuideProps) {
                   <iframe
                     src={viewerUrl}
                     title="Participant Guide Presentation"
-                    width="100%"
-                    height="460"
-                    style={{ border: 0, display: 'block' }}
+                    className="deck-iframe"
                     allowFullScreen
                   />
                 </div>
