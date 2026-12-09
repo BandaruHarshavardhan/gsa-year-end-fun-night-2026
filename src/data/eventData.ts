@@ -1,0 +1,25 @@
+export const EVENT_DATA = {
+  title: 'Google GSA – Year-End Fun Night Event 2026! 🎉',
+  shortTitle: 'Year-End Fun Night 2026',
+  badge: 'Google Student Ambassador Event',
+  dateDisplay: '12 Dec 2026 (Sat) · 7:00 PM IST',
+  dateShort: '12 DEC 2026 · 7:00 PM IST',
+  isoStart: '2026-12-12T19:00:00+05:30',
+  isoEnd: '2026-12-12T21:00:00+05:30',
+  ambassador: {
+    name: 'Bandaru Harshavardhan',
+    email: 'harshavardhan.bandaru1234@gmail.com',
+    gid: '764',
+    mobile: '+91 8522912369',
+  },
+  links: {
+    preSurvey: 'https://producttrialsurvey.geministudentambassador.com/',
+    feedback: 'https://producttrialfeedback.geministudentambassador.com/',
+    whatsapp: 'https://chat.whatsapp.com/L6unHD6wlOGJkWf1IQ7s9S?s=cl&p=a&iam=2',
+    visionBoard: 'https://goo.gle/studentambassador-december26-task',
+    gemini: 'https://gemini.google.com',
+    guideDeck: '/Participants-Guide-2026.pptx',
+  },
+  registrationWebhookUrl: import.meta.env.VITE_REGISTRATION_WEBHOOK_URL ?? '',
+  googleClientId: import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '',
+} as const;
